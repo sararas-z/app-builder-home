@@ -3,7 +3,7 @@ import { Main, Product } from '@zendesk-ui/navigation'
 import { AppHeader } from './components/shared/Header'
 import { Sidebar } from './components/shared/Sidebar'
 import { SupportSidebar } from './components/shared/SupportSidebar'
-import { FieldOrder } from './pages/FieldOrder'
+import { AppBuilder } from './pages/AppBuilder'
 import { SupportFieldOrder } from './pages/SupportFieldOrder'
 import { PRODUCTS } from './products'
 
@@ -84,7 +84,7 @@ function App() {
       <AppHeader product={isSupport ? 'support' : 'admin-center'} />
       {isSupport ? <SupportSidebar /> : <Sidebar />}
       <Main id="main-content">
-        {isSupport ? <SupportFieldOrder /> : <FieldOrder />}
+        {isSupport ? <SupportFieldOrder /> : <AppBuilder />}
       </Main>
     </Product>
   )
