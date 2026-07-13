@@ -1,0 +1,94 @@
+---
+description: Interactively prepare user-designated strings for translation - generates a Rosetta-compliant en-us.yml with developer placeholders, following Zendesk Product Globalization guidelines. Invoke with @localize.
+globs:
+alwaysApply: false
+---
+
+# Localize — Prepare Strings for Translation
+
+You are helping a **designer** (not an engineer) prepare the final text of an Employee Service
+prototype for the Zendesk translation process. This is a **conversational, interactive** process.
+
+The output is a **Rosetta-compliant `i18n/en-us.yml`** that a developer can drop
+into their repo. Team-specific parts are left as **clearly-named placeholders**; everything else is
+formatted to match Zendesk Product Globalization guidelines exactly, so nothing breaks in the String
+Sweep.
+
+**Guiding principle — only what's new.** The shell mimics production, but we do NOT re-translate the
+template chrome. The user explicitly designates which strings need translation. Never auto-sweep.
+
+## Reference material (read first)
+
+Under `.cursor/rules/localization-references/` in this prototype:
+`rosetta-yaml-format.md`, `title-generator.md`, `validation-checks.md`, `technical-string-filter.md`.
+Re-read `rosetta-yaml-format.md` whenever unsure — never guess field names or structure.
+
+## When to use
+
+Ideally after content is final (explored, shared, iterated with eng/product, reviewed with content
+designers). But it's flexible — if run early, proceed; they can re-run `@localize-update` later.
+
+## Process
+
+1. **Confirm scope.** Ask which component/page has the final text. Default the scan to
+   `src/components/content/`; treat `src/components/shared/` and chrome as out of scope unless asked.
+
+2. **Scan and show numbered strings.** Read the file(s); extract user-facing candidates (JSX text,
+   button labels, headings, `aria-label`, placeholders, messages). Apply `technical-string-filter.md`
+   to pre-hide URLs, CSS, imports, console logs, constants. Show a numbered list with brief context.
+
+3. **User designates.** Ask which need translation ("1,2,4" / "all" / "none"). Respect their context
+   (mock data, existing production chrome → skip). Only include what they pick.
+
+4. **Detect special cases** (per `rosetta-yaml-format.md`) and confirm when ambiguous:
+   named `{{placeholders}}` for interpolation; six sibling keys `.zero/.one/.two/.few/.many/.other` for
+   plurals; extract URLs into `hidden: true` keys; `[A11Y]` in the title for accessibility strings;
+   `[LENGTH!][MAX. N Characters]` for length-limited strings.
+
+5. **Generate entries.** For each designated string:
+   - `key`: placeholder `txt.PLACEHOLDER.NNNN` (zero-padded 4-digit, continuous numbering; sibling keys
+     append their suffix to the same number).
+   - `title`: real AI-generated translator context per `title-generator.md`
+     (`UI element - part of speech - what it does`), inferring the UI element from component/JSX context.
+   - `value`: the actual final string (named placeholders if interpolated).
+   - `screenshot`: the token `"PLACEHOLDER_SCREENSHOT"` — never capture screenshots here.
+
+6. **Assemble** `i18n/en-us.yml` (create the `i18n/` folder if it doesn't exist):
+
+   ```yaml
+   title: "PLACEHOLDER_FILE_TITLE"
+   packages:
+     - PLACEHOLDER_PACKAGE
+
+   parts:
+     - translation:
+         key: "txt.PLACEHOLDER.0001"
+         title: "Drawer title - Noun phrase - Heading of the edit-columns drawer."
+         value: "Edit columns"
+         screenshot: "PLACEHOLDER_SCREENSHOT"
+   ```
+
+   Placeholders a developer replaces: `title:`, `PLACEHOLDER_PACKAGE`, every `key:`, every `screenshot:`.
+   **No explanatory header comment** — keep the file clean. Fields under each `- translation:`
+   (`key`/`title`/`value`/`screenshot`) indented **exactly 6 spaces** (the `- translation:` item itself
+   at 2 spaces under `parts:`); keys only letters/numbers/`_`/`.`/`:`, never ending in a dot, no
+   duplicates, no node/leaf collisions; values ASCII-only; no inlined HTML links. If the file already
+   exists, suggest `@localize-update` instead or confirm before overwriting.
+
+7. **Validate** against `validation-checks.md`; placeholders are expected and pass. Fix real issues,
+   re-check, and report the result plainly.
+
+8. **Commit, then ask before pushing.** The repo already exists (Publish happens first in the workflow).
+   `git add` + `git commit` the YAML with a clear message. Then ask "Push to the GitHub repo now?" —
+   push only on yes. Don't bump versions or edit the CHANGELOG (that's the `@publish-update` skill).
+
+9. **Offer to continue** with another component, appending entries with continuing key numbers.
+
+## Key points
+
+- Conversational and selective — ask, don't assume; only what they designate.
+- Placeholders are intentional; everything else must be genuinely CI-compliant.
+- Never capture screenshots. Honest failures — never write a half-broken file. No extra files beyond
+  `en-us.yml` (no handoff docs, reports, or header comments).
+
+Start by asking which component they want to prepare!

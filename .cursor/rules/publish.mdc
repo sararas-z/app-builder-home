@@ -1,0 +1,99 @@
+---
+description: Publish a prototype to Zendesk for the first time — creates a private GitHub repo, pushes the code, and sets up a live GitHub Pages demo link to share with the team. The first-time counterpart to @publish-update. Replaces the old publish-to-zendesk.sh script. Invoke with @publish.
+globs:
+alwaysApply: false
+---
+
+# Publish — Share a Prototype with the Team
+
+You are helping a **designer** (not an engineer) publish their Employee Service prototype to Zendesk for
+the **first time**: create a private GitHub repo (Zendesk-employee visibility only), push the code, set up
+a live GitHub Pages demo link. Use `@publish-update` for every version after this one.
+
+This wraps deterministic `git` / `gh` infrastructure in a guided flow. The commands below are exact — run
+them as written; don't improvise the CI workflow or npm auth setup.
+
+## Push is the intent
+
+The purpose is to create a remote repo and push. Confirm the repo name once, then proceed — that single
+confirmation satisfies the usual "ask before pushing" caution.
+
+## Prerequisites
+
+- `gh` installed + authenticated (`gh auth status`); else `brew install gh` then `gh auth login`.
+- A prototype in the current dir; if not a git repo, `git init` + initial commit first.
+
+## Process
+
+1. **Detect template type** — `itam` vs `saas` (check `src/App.tsx` + `package.json`); ask if ambiguous.
+2. **Gather details** — project name (lowercase, hyphenate), short description, optional Jira ticket
+   (append to description). Repo = `zendesk/{template}-{project-name}-prototype`. Confirm before creating.
+3. **Guard against existing repo** — `gh repo view "zendesk/{repo}"`; if it exists, stop and send them to
+   `@publish-update`.
+4. **Create + push:**
+   `gh repo create "zendesk/{repo}" --private --description "{desc}" --source=. --remote=origin --push`
+5. **Configure JFROG_TOKEN secret** — read `_authToken` from `~/.npmrc`, then
+   `gh secret set JFROG_TOKEN --repo "zendesk/{repo}"`. If missing, warn the build may fail but continue.
+6. **Add `.github/workflows/deploy.yml`** with the EXACT content below (authenticates to JFrog, builds,
+   deploys to Pages). Ensure a `.gitignore` exists (node_modules/, dist/, .DS_Store, logs, IDE). Commit +
+   push the workflow.
+
+   ```yaml
+   name: Deploy to GitHub Pages
+   on:
+     push:
+       branches: ["main"]
+     workflow_dispatch:
+   permissions:
+     contents: read
+     pages: write
+     id-token: write
+   concurrency:
+     group: "pages"
+     cancel-in-progress: false
+   jobs:
+     deploy:
+       environment:
+         name: github-pages
+         url: ${{ steps.deployment.outputs.page_url }}
+       runs-on: ubuntu-latest
+       steps:
+         - name: Checkout
+           uses: actions/checkout@v4
+         - name: Setup Node.js
+           uses: actions/setup-node@v4
+           with:
+             node-version: '20'
+         - name: Configure npm authentication
+           run: |
+             echo "@zendesk:registry=https://zdrepo.jfrog.io/artifactory/api/npm/npm/" > ~/.npmrc
+             echo "@zendesk-ui:registry=https://zdrepo.jfrog.io/artifactory/api/npm/npm/" >> ~/.npmrc
+             echo "//zdrepo.jfrog.io/artifactory/api/npm/npm/:_authToken=\${{ secrets.JFROG_TOKEN }}" >> ~/.npmrc
+             echo "//zdrepo.jfrog.io/zdrepo/api/npm/npm/:_authToken=\${{ secrets.JFROG_TOKEN }}" >> ~/.npmrc
+             echo "registry=https://zdrepo.jfrog.io/artifactory/api/npm/npm/" >> ~/.npmrc
+         - name: Install dependencies
+           run: npm ci
+         - name: Build
+           run: npm run build
+         - name: Setup Pages
+           uses: actions/configure-pages@v5
+         - name: Upload artifact
+           uses: actions/upload-pages-artifact@v3
+           with:
+             path: './dist'
+         - name: Deploy to GitHub Pages
+           id: deployment
+           uses: actions/deploy-pages@v4
+   ```
+7. **Enable Pages** — `gh api "repos/zendesk/{repo}/pages" -X POST --field build_type=workflow` (an error
+   because it's already enabling is fine).
+8. **Summarize** — repo URL + live Pages URL (`gh api "repos/zendesk/{repo}/pages" --jq '.html_url'`),
+   ~1–2 min to build. Tell them to keep working locally and use `@publish-update` for future changes.
+
+## Key points
+
+- **First-time only** — repo exists → send to `@publish-update`.
+- **Exact CI workflow + npm auth** — don't improvise; the build depends on it.
+- **Needs `gh` authenticated.** **Private repo.** **Confirm the repo name once**, then create + push.
+
+Start by checking `gh` is authenticated, then detect the template and gather the repo details!

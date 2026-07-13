@@ -1,0 +1,139 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Garden's system font stack. Set on body so portaled content (e.g. tooltips,
+   which mount on document.body outside the themed container) inherits it
+   instead of falling back to the browser default serif. */
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+}
+
+#root {
+  height: 100vh;
+}
+
+/* Inline SVG icons rendered by the Icon component stretch to their wrapper
+   so Garden's icon containers (and custom sizing) control the dimensions. */
+.zd-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* =================== Managed applications table =================== */
+/* Flora spec: a "border default" header divider — Garden renders it transparent,
+   relying on the sticky shadow. */
+.app-applications-table [data-garden-id='tables.header_row'] {
+  border-bottom-color: #dcdcda;
+}
+
+/* =================== Header product tray =================== */
+/* The navigation library's menu theme (sizing, gap, current-product highlight)
+   doesn't reach these portaled menu anchors here, so the Flora product-tray
+   spec is applied directly to the rendered Garden elements. */
+
+/* Trigger button ("Text" product-tray button): 6/12 padding, 8px gap before the
+   chevron, 14px semibold label in navButton-fg-default, subtle chevron glyph. */
+[data-garden-id='navigation.header']
+  > [data-garden-id='buttons.button'][data-garden-container-id='containers.menu.trigger'] {
+  gap: 8px;
+  padding: 6px 12px;
+  line-height: 20px;
+  color: #293239;
+}
+[data-garden-id='navigation.header']
+  > [data-garden-id='buttons.button'][data-garden-container-id='containers.menu.trigger']
+  > svg {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  color: #5c6970;
+}
+
+/* Tray menu width (~256px, matching the design). Scoped to the menu that holds
+   product link items so other menus (e.g. profile) are untouched. */
+[data-garden-id='dropdowns.menu']:has([data-garden-id='dropdowns.menu.item_anchor']) {
+  min-width: 256px;
+}
+
+/* Tray items: tighten the oversized base padding and use a 12px (spacing sm)
+   gap between the product icon and its label. */
+[data-garden-id='dropdowns.menu'] [data-garden-id='dropdowns.menu.item_anchor'] {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+[data-garden-id='dropdowns.menu.item_anchor'] [data-garden-id='dropdowns.menu.item.icon'] {
+  margin-right: 12px;
+}
+
+/* Suppress Garden's blue "active" tint on tray options. It otherwise peeks
+   through at the row edges (where the pointer is over padding rather than the
+   anchor) and on the current product; hover/current styles are layered below. */
+[data-garden-id='dropdowns.menu'] [data-garden-id='dropdowns.menu.item_anchor'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Hovered option: subtle neutral fill with the Flora focus indicator, replacing
+   Garden's blue "active" tint. Excludes the current product so its dark
+   highlight is preserved on hover. */
+[data-garden-id='dropdowns.menu']
+  [data-garden-id='dropdowns.menu.item_anchor']:not([aria-current='page']):hover {
+  background-color: rgba(92, 105, 112, 0.08);
+  box-shadow: inset 4px 0 0 #fff, inset 3px 0 0 #1f73b7;
+  color: #293239;
+}
+
+/* Current product (Admin center) highlight — Flora "current product" treatment.
+   The icon uses currentColor and the label inherits color, so both turn white.
+   The :hover selector is included (and outweighs Garden's `&&:hover` color
+   reset) so the current product has no distinct hover state. */
+[data-garden-id='dropdowns.menu'] [data-garden-id='dropdowns.menu.item_anchor'][aria-current='page'],
+[data-garden-id='dropdowns.menu'] [data-garden-id='dropdowns.menu.item_anchor'][aria-current='page']:hover {
+  background-color: #2f3130;
+  color: #fff;
+  border-radius: 4px;
+}
+
+/* =================== Flora dark tooltip =================== */
+/* Garden's default dark tooltip uses the neutral 900 hue; this aligns it with
+   the Flora spec (background #2F3130, 4px radius, soft shadow, 12/16 type).
+   The arrow inherits background/border-color, so it picks these up too. The
+   `:not([style*='margin-inline-end'])` guard excludes the light profile-menu
+   tooltip, which renders an inline margin-inline-end. */
+[data-garden-id='tooltip.tooltip']:not([style*='margin-inline-end']) {
+  background-color: #2f3130 !important;
+  border-color: #2f3130 !important;
+  color: #fff !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif !important;
+  border-radius: 4px !important;
+  box-shadow: 0 4px 8px rgba(12, 12, 13, 0.16) !important;
+  padding: 2px 12px !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 400 !important;
+}
+
+/* Light tooltip variant: the asset-types "+N more" popover uses the Flora light
+   tooltip spec (white raised surface, subtle border/shadow, 8px radius, 12px
+   padding). Higher specificity than the dark default above so it wins. Tags
+   inside wrap with an 8px gap (set inline on the content element). */
+[data-garden-id='tooltip.tooltip']:not([style*='margin-inline-end']):has(.asset-types-tip) {
+  background-color: #fff !important;
+  border-color: #dcdcda !important;
+  color: #2f3130 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 8px rgba(12, 12, 13, 0.16) !important;
+  padding: 12px !important;
+}

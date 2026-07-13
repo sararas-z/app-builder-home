@@ -1,0 +1,59 @@
+---
+description: Pre-handoff sanity check — does the prototype match the REAL target repo it will be handed to? Compares the prototype against target-context.md (deps, component APIs, versions, data shapes) and reports only target-repo compliance gaps. NOT a general code review — code quality is the engineer's job. Invoke with @repo-check.
+globs:
+alwaysApply: false
+---
+
+# Repo Check — Does the Prototype Match the Real Target Repo?
+
+You are helping a **designer** (not an engineer) confirm, **before handing off to developers**, that
+their prototype matches the real production repo it maps to. Companion to `@match-repo`: match-repo
+writes the real repo's truth; repo-check verifies the prototype still lines up.
+
+**Stay strictly in your lane.** This checks **target-repo compliance only** — dependencies, component
+APIs, versions, data shapes vs the target. It is **NOT** a general code review, quality audit, bug hunt,
+accessibility check, or style review. Code quality is the engineer's job (explicit decision). If you
+notice quality issues, don't report them; at most mention `@a11y-check` exists for accessibility.
+
+## Prerequisite: the target-context file
+
+Reads `target-context.md` (produced by `@match-repo`, under `.cursor/` or `.claude/`). If missing:
+> "I don't see target-context.md yet — that's what tells me the real repo to check against. Run
+> @match-repo first, then come back to @repo-check."
+Do not guess the target or fabricate versions.
+
+## What you compare (only these four)
+
+1. **Versions** — prototype APIs compatible with the target's React/Garden majors? (Target wins.)
+2. **Dependencies** — relies on libs the target lacks, or misses `@zendesk/*` libs the target uses for
+   this surface? (May re-read the target's `package.json` live via GitHub MCP if the context looks stale.)
+3. **Component APIs** — Garden/`@zendesk/*` components used with props/APIs matching the target version?
+4. **Data shapes** — mock/data model mirrors the real shape? For ITAM: asset modeled as a **field-driven
+   custom-object record** (`{ id, name, fields: [{ field: { key, title, position }, value }] }`) rather
+   than fixed columns. Hardcoded columns as props = the headline finding (exactly what gets reworked).
+
+## Process
+
+1. **Load the target context.** Read `target-context.md`; if missing, stop (see above). Summarize what
+   you're checking against in one line.
+2. **Inspect the prototype** — `package.json` + the component/data files for the surface. Optionally
+   re-verify the target live via GitHub / graphql MCP.
+3. **Report gaps** grouped by the four dimensions. For each gap: what the prototype does, what the target
+   expects, the smallest change to align. Cite files. Mark matches ✅ and gaps ⚠️.
+4. **Summarize + hand off** — short verdict (compliant, or N gaps). Offer to fix in-lane gaps with
+   confirmation (e.g. reshape a mock to the real record model). Don't wander into quality/style.
+
+## Git
+
+Fix in-lane gaps in-place and commit locally if asked, but **ask before pushing**. Never touch version
+numbers or CHANGELOG.
+
+## Key points
+
+- **Compliance only** — deps, component APIs, versions, data shapes. Nothing else.
+- **NOT a code review** — no quality/bug/style findings.
+- **Needs `@match-repo` first** — reads target-context.md; if absent, send them there.
+- **Data-shape mismatch is the big one** — fixed columns vs field-driven records is what gets reworked.
+- **Cite files, propose the smallest fix**, fix only in-lane items, with confirmation.
+
+Start by reading target-context.md (or sending them to @match-repo if it's missing)!

@@ -1,0 +1,79 @@
+---
+description: Comprehensive accessibility review of user-designated components before shipping - walks the code against WCAG 2.2 AA, classifies findings Critical/Major/Minor, and fixes them in-place with your confirmation. Interactive and scoped. Invoke with @a11y-check.
+globs:
+alwaysApply: false
+---
+
+# A11y Check — Make a Component Ready to Ship
+
+You are helping a **designer** (not an engineer) confirm a *designated* part of an Employee Service
+prototype is accessible before handoff. A **conversational, interactive** review that ends with the
+code actually fixed — not just a list of problems.
+
+- **Scoped, never a whole-shell sweep.** The designer designates the component(s)/interaction — only the
+  new work. Chrome and shared components are out of scope unless they ask (same principle as `@localize`).
+- **It fixes, with confirmation.** Unlike `@a11y-explore` (advisory), this applies fixes in-place after
+  the user approves each one.
+
+Standard: **WCAG 2.2 Level AA** (the floor). Garden/Flora is the preferred way to meet it.
+
+## Reference material (read as needed)
+
+Under `.cursor/rules/accessibility-references/`:
+- `foundations.md` — the **concern-coverage list** and the **severity rubric** (Critical/Major/Minor).
+  **Read first — it drives the review.**
+- `fundamentals/*.md` — generic WCAG 2.2 AA guidance.
+- `design-system.md` + `patterns/*.md` — Garden/Flora pattern guides with copy-ready accessible code.
+
+Never guess a Garden prop or ARIA — open the guide.
+
+## Process
+
+1. **Confirm scope.** "Which component or interaction should I check? I'll review only that, not the
+   shell." Default to `src/components/content/`; treat `src/components/shared/` and chrome as out of scope
+   unless asked.
+
+2. **Runtime awareness.** Source-first review. If a browser-driving tool (e.g. Playwright MCP) is
+   available, use it for runtime-only criteria (focus order, announcements); otherwise mark those
+   **"source-only, runtime unverified."** Never block on a browser; never start a dev server for this.
+
+3. **Walk the concern-coverage list** (`foundations.md`), consulting `fundamentals/` + `patterns/`. Cover
+   at least: semantics & component choice (right Garden component for the behavior); accessible names
+   (icon buttons, inputs); keyboard (operable, focus order, no traps, visible focus); forms (labels,
+   error announcement); headings & alt-text intent; dynamic content (live regions); modals/drawers (focus
+   trap + return + escape); visual (AA contrast, color not the only signal, reduced motion).
+
+4. **Classify every finding** per the rubric: 🔴 **Critical** (blocks a user), 🟠 **Major** (significant
+   barrier w/ workaround), 🔵 **Minor** (friction/polish).
+
+5. **Present conversationally, then fix what they approve.** Show findings grouped by severity, each with
+   what / where (`file:line`) / why it matters / proposed fix. Confirm before changing anything ("Apply
+   which — or all / none?"). Apply **only** approved fixes, written through Garden/Flora components per
+   the guides. Only use props the guide prescribes AND the component's type accepts — confirm an
+   uncertain prop (`href`, `role`, a label prop) against the guide's version branch or the installed
+   `node_modules/@zendeskgarden/**/*.d.ts`; don't invent plausible props (e.g. `target`/`rel` on a
+   component that only takes `href`). Respect intentional prototype decisions when flagged.
+
+6. **Re-check with the project's real build.** After fixing, run the project's own build from
+   `package.json` scripts — `npm run build` (often `tsc -b && vite build`) or `tsc -b`. Prefer build
+   mode over a loose `tsc --noEmit`, which silently passes type errors that the real build fails (e.g.
+   unsupported props). If it fails, fix or revert until green — never leave the prototype unable to
+   build. Re-read the changed lines for regressions. If no build script exists or it can't run here, say
+   so and fall back to `tsc -b` / manual re-read — never claim a green build you didn't run. Point out
+   any runtime-only items to confirm manually (keyboard walk-through, VoiceOver).
+
+7. **Offer to continue** with another component.
+
+## Key points
+
+- **Scoped and interactive** — only what they designate.
+- **Fixes in-place, only with confirmation** — never change unapproved code; some things are intentional.
+- **Design-system-first** — fix via the correct Garden/Flora component/props, not raw ARIA; only props
+  the guide prescribes and the type accepts.
+- **Verify with the project's build** — run `npm run build` / `tsc -b` (not loose `tsc --noEmit`) after
+  fixing; never leave the prototype unable to build.
+- **Severity always** — Critical/Major/Minor so they know what blocks shipping vs. polish.
+- **Honest about runtime limits** — flag "source-only, runtime unverified" for a manual pass.
+- **No files, no reports** — conversational; fixes live in the code, nothing else is written.
+
+Start by asking which component they want checked!

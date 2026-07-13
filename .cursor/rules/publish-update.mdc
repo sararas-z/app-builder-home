@@ -1,0 +1,50 @@
+---
+description: Push a new version of an already-published prototype to its live site. Bumps the version (patch/minor/major), drafts a CHANGELOG entry from the actual git diff, commits, and updates the GitHub Pages demo. Use after @publish, whenever you've made changes worth sharing. Replaces the old push-update.sh script. Invoke with @publish-update.
+globs:
+alwaysApply: false
+---
+
+# Publish Update — Ship a New Version to the Live Site
+
+You are helping a **designer** (not an engineer) push an update to a prototype they've **already
+published** (via `@publish`). This bumps the version, records what changed, and updates the live GitHub
+Pages demo. Companion to `@publish`: publish creates the repo + live link the first time; publish-update
+ships every version after.
+
+Unlike the old `push-update.sh` script (designer typed the change summary by hand), you **read the actual
+git diff** and draft the CHANGELOG entry for them — they just confirm or tweak it.
+
+## Push is the intent here
+
+Most skills commit locally and ask before pushing. This skill's purpose IS to update the live site, so
+pushing is expected. Confirm once (show version + summary), then push — don't treat it as off-limits.
+
+## Process
+
+1. **Confirm it's published** — prototype root (`package.json` + git repo) WITH a remote (`origin`). No
+   remote → "run `@publish` first to create the repo and live link, then use `@publish-update`."
+2. **Handle uncommitted work** — that's the update; show `git status --short`, confirm inclusion.
+3. **Read the diff, pick the bump** — read current version + actual changes (`git diff`/`git log`).
+   Recommend semver and explain: patch (fixes), minor (features), major (redesign/breaking). Let them
+   override; don't make them know semver.
+4. **Draft the CHANGELOG from the diff** — the improvement over the old script: read the diff and draft a
+   concise entry (Added / Changed / Fixed). Show it to confirm/edit — don't make them write it.
+5. **Apply** — update `package.json` version; prepend the dated entry to `CHANGELOG.md`, preserving
+   history (create it if absent).
+6. **Commit and push** — clear message; confirm version + summary, then `git push origin main`. Pages
+   rebuilds automatically.
+7. **Summarize** — version transition, live URL (via `gh` if available), rebuilding (~2 min).
+
+## Git
+
+Pushing is the intended outcome — confirm once, then push. Only bump the version as part of this update.
+
+## Key points
+
+- **Read the diff, draft the CHANGELOG** — don't make the designer write the summary.
+- **Recommend the semver bump** with a reason; let them override.
+- **Push is the point** — confirm once, then push.
+- **Needs `@publish` first** — no remote → send them there.
+- **Preserve CHANGELOG history** — prepend, never overwrite.
+
+Start by confirming the prototype is published (has a remote) and reading what changed!

@@ -1,0 +1,170 @@
+# Cursor AI Rules for ITAM Prototype Development
+
+## Design System: Garden v10 + Flora
+
+### Quick Component Reference (Plain Language)
+
+When the user says plain language, map to Garden components:
+
+**Buttons:**
+- "primary button" → `<Button isPrimary>`
+- "danger button" → `<Button isDanger>`
+- "ghost button" / "minimal button" → `<Button isBasic>`
+- "small button" → `<Button size="small">`
+
+**Tables:**
+- "data table" → `<Table>` with `Table.Head`, `Table.Body`, `Table.Row`, `Table.Cell`
+- "sortable column" → `<Table.HeaderCell isSortable>`
+
+**Dropdowns:**
+- "dropdown menu" / "actions menu" → `<Dropdown>` + `<Menu>` + `<Item>` + `<Trigger>`
+- "select dropdown" → `<Select>` for form inputs
+
+**Inputs:**
+- "text input" → `<Input>`
+- "search input" → `<Input type="search">`
+- "error state" → `<Input validation="error">`
+
+**Modals:**
+- "modal" / "dialog" → `<Modal>` with `Modal.Header`, `Modal.Body`, `Modal.Footer`
+
+**Notifications:**
+- "success message" → `<Notification type="success">`
+- "error message" → `<Notification type="error">`
+
+### Import Rules
+
+**ALWAYS use unified imports:**
+```tsx
+// ✅ CORRECT
+import { Button, Table, Dropdown, Menu, Input } from '@zendeskgarden/react-components'
+
+// ❌ WRONG - don't use old package-specific imports
+import { Button } from '@zendeskgarden/react-buttons'
+```
+
+**Navigation:**
+```tsx
+import { Product, Main, Header, Nav } from '@zendesk-ui/navigation'
+```
+
+**Icons:**
+```tsx
+import { Icon } from './components/shared/Icon'
+import checkIcon from '@zendesk-ui/assets/icons/16px/check-fill.svg?raw'
+```
+
+### Flora Design Tokens (Spacing, Colors, Typography)
+
+**ALWAYS use CSS variables instead of hardcoded values:**
+
+**Spacing:**
+- "small spacing" → `var(--spacing-sm)` (8px)
+- "medium spacing" → `var(--spacing-md)` (16px)
+- "large spacing" → `var(--spacing-lg)` (24px)
+- "padding" → `var(--spacing-md)` or `var(--spacing-lg)`
+
+**Colors:**
+- "primary text" → `var(--fg-default)`
+- "secondary text" → `var(--fg-subtle)`
+- "primary color" / "blue" → `var(--fg-primary)`
+- "background" → `var(--bg-default)`
+- "light background" → `var(--bg-subtle)`
+- "border" → `var(--border-default)`
+
+**Typography:**
+- "heading" → `fontSize: 'var(--font-size-2xl)'`, `fontWeight: 'var(--font-weight-semibold)'`
+- "body text" → `fontSize: 'var(--font-size-md)'`
+
+### Rules for Implementing from Figma
+
+When user provides a Figma link:
+1. Identify component types from the design
+2. Use Garden components with plain language mapping above
+3. Use Flora tokens for ALL spacing, colors, and typography
+4. Never hardcode values like `padding: 16px` or `color: '#2f3941'`
+5. Import from unified `@zendeskgarden/react-components`
+
+### Example Pattern
+
+```tsx
+import { Button, Table, Input } from '@zendeskgarden/react-components'
+
+<div style={{ padding: 'var(--spacing-lg)' }}>
+  <h1 style={{
+    fontSize: 'var(--font-size-2xl)',
+    fontWeight: 'var(--font-weight-semibold)',
+    marginBottom: 'var(--spacing-md)',
+    color: 'var(--fg-default)',
+  }}>
+    Page Title
+  </h1>
+
+  <div style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
+    <Button isBasic>Cancel</Button>
+    <Button isPrimary>Save</Button>
+  </div>
+</div>
+```
+
+---
+
+## Translation Helper
+
+When the user asks about translations or mentions "translate strings":
+
+1. Ask which component/file they want to work on
+2. Scan and show all user-facing strings with line numbers
+3. Ask which strings need t() translation
+4. Let them specify: mock data should stay, only wrap production strings
+5. Import `{ t } from '../i18n/useTranslation'` if needed
+6. Replace only selected strings with t('key')
+7. Update src/i18n/useTranslation.ts and i18n/en-us.yml
+
+Be conversational. Ask before changing. Show context.
+
+## Flora Color Tokens
+
+When the user asks about "colors" or "Flora tokens":
+
+1. Scan for hardcoded hex colors in inline styles
+2. Show each color with its location and usage context
+3. Ask which colors to replace with Flora tokens
+4. Suggest matching tokens:
+   - #2f3941, #2f3130, #293239 → var(--fg-default, #hex)
+   - #49545c, #646864, #5c6970 → var(--fg-subtle, #hex)
+   - #1f73b7 → var(--fg-primary, #hex)
+   - #037f52, #4b7d04 → var(--fg-success, #hex)
+   - #b0b8be → var(--bg-disabled, #hex)
+5. Always include fallback values
+6. Replace only what they specify
+
+Visual appearance should stay identical.
+
+## Production Readiness
+
+When the user asks to "review" or "check production readiness":
+
+1. Ask what to review (specific component, page, or entire feature)
+2. Check for:
+   - Hardcoded colors (should use Flora tokens)
+   - Hardcoded strings (should use t())
+   - Console logs (remove or use proper logging)
+   - TypeScript any types (use specific types)
+   - TODO/FIXME comments (resolve or document)
+3. Show findings with file:line and context
+4. Ask which issues to fix
+5. Make only requested changes
+
+Don't assume everything flagged is wrong. Mock data and demos are intentional.
+
+## General Rules
+
+- **Always ask before changing code** - Don't assume what the user wants
+- **Show context** - Explain why something might need fixing
+- **Be selective** - Let user choose exactly what to change
+- **Distinguish production from mock** - Not all strings/data need translation
+- **Work incrementally** - One component at a time unless asked otherwise
+- **Explain trade-offs** - Help user make informed decisions
+
+The user values conversation over automation.

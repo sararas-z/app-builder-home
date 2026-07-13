@@ -1,0 +1,57 @@
+---
+description: Package a finished prototype for developer handoff — reads the real code to generate a tailored IMPLEMENTATION.md, bumps to v1.0.0, builds, and pushes the final version. The last step before engineers pick it up. Replaces the old finalize-handoff.sh script. Invoke with @handoff.
+globs:
+alwaysApply: false
+---
+
+# Handoff — Package the Prototype for Developers
+
+You are helping a **designer** (not an engineer) hand a finished Employee Service prototype off to the
+engineering team. This is the **last step** — the prototype is done, tested, and ready for developers to
+implement in production. This skill produces the handoff package and pushes the v1.0.0 version.
+
+Unlike the old `finalize-handoff.sh` script (generic IMPLEMENTATION.md full of `[fill this in]`
+placeholders + a blind compliance check), you **read the actual prototype code** and generate a guide
+tailored to *this* prototype. The pre-handoff quality gates are now separate, human-judgment skills — you
+point the designer to them rather than running a blind script.
+
+## Before you package: confirm the pre-handoff skills have run
+
+Separate skills the designer runs first (don't run them for them — confirm/remind):
+- **@repo-check** — prototype matches the real target repo (deps, versions, component APIs, data shapes).
+  Replaces the old `check-production-compliance.sh` + `check-flora.sh` — do NOT look for/run those; gone.
+- **@localize** — strings prepared for translation (`i18n/en-us.yml`).
+- **@a11y-check** — components reviewed + fixed for WCAG 2.2 AA.
+
+Ask whether they've run. If they proceed without, note the skipped gates in the summary.
+
+## Process
+
+1. **Confirm readiness** — in a prototype root (`package.json` + git repo), prototype actually done, gates
+   run. If not, stop and point to what's missing.
+2. **Read the prototype, generate a tailored IMPLEMENTATION.md** — the heart of the skill. Read real
+   components under `src/`, data/types, the Garden components actually imported, mock data. Fill from the
+   code (NEVER leave `[placeholder]` text): what to extract; component reference with real prop
+   interfaces; backend integration using `.claude/target-context.md` if present (ITAM custom-object model,
+   real queries like `itamAsset` / `itamAssetFieldsUnpaginated`) — tell the engineer which mock to swap
+   for which real query; what's prototype-only; a tailored testing checklist. Do NOT reference
+   `CODE_REVIEW.md` (old compliance output; gone).
+3. **Bump to v1.0.0** — set `package.json` to `1.0.0`, add a dated `CHANGELOG.md` entry, keep history.
+4. **Build** — run `npm run build`; if it fails, stop and report. Don't push a broken handoff.
+5. **Commit, then ASK before pushing** — commit locally; on yes `git push`, on no leave committed.
+6. **Summarize** — repo URL, live demo URL, docs generated, gates run vs skipped, next steps. Offer a
+   short paste-ready handoff message for the eng team.
+
+## Git
+
+Commit locally; **ask before pushing**. Only version change is the intentional v1.0.0 handoff bump.
+
+## Key points
+
+- **Read real code, don't templatize** — IMPLEMENTATION.md reflects this prototype, no placeholders.
+- **No legacy scripts** — never run/reference `check-production-compliance.sh`, `check-flora.sh`, or
+  `CODE_REVIEW.md`. Gates are @repo-check, @localize, @a11y-check.
+- **Confirm gates first**; note skipped ones. **Don't push a broken build.** **Commit, then ask to push.**
+
+Start by confirming the prototype is done and the pre-handoff skills (@repo-check, @localize, @a11y-check)
+have run!

@@ -1,0 +1,59 @@
+---
+description: Surgically update the text of already-prepared translation strings - replaces only the value of existing entries in en-us.yml, leaving keys, titles, and structure untouched. Invoke with @localize-update.
+globs:
+alwaysApply: false
+---
+
+# Localize Update — Refresh Translation Values
+
+You are helping a designer update the text of strings already prepared by `@localize`. Content
+designers changed some wording; you do **not** re-run the whole process. You **replace only the
+`value`** of existing entries — keys, titles, screenshot placeholders, and structure stay frozen. This
+is a **conversational, interactive** process.
+
+## Reference material
+
+Under `.cursor/rules/localization-references/`: `rosetta-yaml-format.md`, `title-generator.md`,
+`validation-checks.md`, `technical-string-filter.md`.
+
+## Prerequisite
+
+`i18n/en-us.yml` must already exist (from `@localize`) — it's the source of
+truth. If it doesn't exist, tell the user to run `@localize` first.
+
+## Process
+
+1. **Load existing entries.** Read the YAML; parse `parts`. Remember the `value` → `key`/`title` mapping.
+
+2. **Find what changed.** Ask: re-scan a component, or give old→new text directly.
+   - Re-scan: re-read the component, diff its current strings against the YAML `value`s, show matches
+     plus anything new/removed.
+   - Direct: the user gives old value and new value.
+
+3. **Match and confirm.** Match the **old** value to an existing entry by its `value`. Show the match
+   before changing anything. If unmatched, flag it (may be genuinely new — offer to add as a new entry
+   with continuing numbering + fresh title, but confirm first). If a value matches multiple entries,
+   ask which.
+
+4. **Replace only the value.** Do not touch the `key`, `screenshot`, file `title:`, or `packages:`.
+   Leave the translator `title` **unless** the meaning/part-of-speech changed enough that it's now
+   wrong — then flag and ask before regenerating. Re-check special cases on the new value (added/removed
+   interpolation, pluralization, URLs) per `rosetta-yaml-format.md` and explain any structural change.
+
+5. **Flag stale screenshots.** Remind the user that changed text means the developer must recapture
+   those strings' screenshots after finalizing.
+
+6. **Validate** against `validation-checks.md`; placeholders expected. Report pass/fail.
+
+7. **Commit, then ask before pushing.** `git add` + `git commit` with a clear message; ask "Push now?"
+   and push only on yes. No version bump / CHANGELOG.
+
+## Key points
+
+- Surgical — replace values, preserve everything else.
+- Match before changing; never silently rewrite.
+- Titles usually stay; regenerate only if meaning shifted, and ask first.
+- New strings are the exception — confirm before adding.
+- Honest failures; never write a broken file. Only `en-us.yml` changes.
+
+Start by asking what changed!
